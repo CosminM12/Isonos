@@ -6,20 +6,46 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import org.isonos.mobile.audio.AndroidTonePlayer
 
 class MainActivity : ComponentActivity() {
+
+    private lateinit var tonePlayer: AndroidTonePlayer
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        tonePlayer = AndroidTonePlayer()
 
         setContent {
-            App()
+            App(
+                onPlayNote = { frequencyHz ->
+                    tonePlayer.play(frequencyHz)
+                },
+                onStop = {
+                    tonePlayer.stop()
+                },
+            )
         }
+    }
+
+    override fun onStop() {
+        tonePlayer.stop()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        tonePlayer.release()
+        super.onDestroy()
     }
 }
 
 @Preview
 @Composable
 fun AppAndroidPreview() {
-    App()
+    App(
+        onPlayNote = {},
+        onStop = {},
+    )
 }
